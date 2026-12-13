@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Rental Calculator</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="container">
+
+    <header class="hero">
+      <p class="eyebrow">
+        WT2 · ASSIGNMENT 1 · VARIANT 11
+      </p>
+
+      <h1>Car Rental Calculator</h1>
+
+      <p>
+        Estimate your rental cost before booking.
+      </p>
+    </header>
+
+    <section class="panel">
+      <h2>Rental details</h2>
+
+      <form action="/calculate" method="POST">
+
+        <div class="field">
+          <label for="dailyRate">
+            Daily rate (KZT)
+          </label>
+
+          <input
+            id="dailyRate"
+            name="dailyRate"
+            type="number"
+            min="1"
+            max="1000000"
+            step="1"
+            required
+            placeholder="For example, 15000"
+          >
+        </div>
+
+        <div class="field-grid">
+
+          <div class="field">
+            <label for="startDate">
+              Start date
+            </label>
+
+            <input
+              id="startDate"
+              name="startDate"
+              type="date"
+              required
+            >
+          </div>
+
+          <div class="field">
+            <label for="endDate">
+              End date
+            </label>
+
+            <input
+              id="endDate"
+              name="endDate"
+              type="date"
+              required
+            >
+          </div>
+
+        </div>
+
+        <div class="field">
+          <label for="insurance">
+            Insurance
+          </label>
+
+          <select
+            id="insurance"
+            name="insurance"
+            required
+          >
+            <option value="basic">
+              Basic — no extra charge
+            </option>
+
+            <option value="full">
+              Full — +25%
+            </option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="driverAge">
+            Driver age
+          </label>
+
+          <input
+            id="driverAge"
+            name="driverAge"
+            type="number"
+            min="18"
+            max="100"
+            step="1"
+            required
+            placeholder="18–100"
+          >
+
+          <small>
+            Drivers under 23 pay an additional
+            3,000 KZT per day.
+          </small>
+        </div>
+
+        <button type="submit">
+          Calculate rental cost
+        </button>
+
+      </form>
+    </section>
+
+    <section class="info-grid">
+
+      <article class="info-card">
+        <h3>Weekend surcharge</h3>
+
+        <p>
+          +10% of the daily rate for each
+          Saturday or Sunday.
+        </p>
+      </article>
+
+      <article class="info-card">
+        <h3>Security deposit</h3>
+
+        <p>
+          30% of the final rental cost.
+        </p>
+      </article>
+
+    </section>
+
+    <p class="footer">
+      Student: YOUR FULL NAME · ID: YOUR STUDENT ID
+    </p>
+
+  </main>
+</body>
+</html>
