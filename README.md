@@ -1,20 +1,40 @@
-# Car Rental Calculator (WT2 · Assignment 1)
+# WT2 Assignment 1 - Car Rental Calculator
 
+## Project Information
+
+- **Assignment:** Assignment 1
+- **Variant:** 11
+- **Domain:** Car Rental
 - **Student:** Maksut Alibi (`251683`)
-- **Variant:** 11 — Car Rental
-- **Course:** Web Technologies 2 (Back End), WT (B) 1208
 
-## Calculation Rules (Variant 11)
+## 1. Project Description
 
-- **Inputs:** `dailyRate` (1–1,000,000 KZT), `startDate` (`YYYY-MM-DD`), `endDate` (`YYYY-MM-DD`, after `startDate`), `insurance` (`basic` 0% / `full` +25%), `driverAge` (18–100).
-- **Weekend surcharge:** +10% of `dailyRate` for each Saturday or Sunday in the rental period (`[startDate, endDate)`).
-- **Young-driver fee:** 3,000 KZT per day if `driverAge < 23`.
-- **Deposit:** 30% of the total rental cost.
+The Car Rental Calculator is a server-side web application built with Node.js.
 
-## Prerequisites & Installation
+The application allows users to calculate the estimated cost of renting a car based on the daily rental rate, rental dates, insurance type, and driver's age.
 
-- Node.js LTS (24.x or newer) and npm.
-- No runtime dependencies are used in Assignment 1 (`dependencies` in `package.json` is empty).
+The server validates the submitted information, calculates the rental cost, saves successful calculations in a JSON history file, and displays the result in an HTML page or JSON.
+
+The application uses Node.js built-in modules without Express or external runtime dependencies.
+
+## 2. Technologies Used
+
+- Node.js (current LTS)
+- JavaScript (CommonJS)
+- HTML5 & CSS3
+- Node.js HTTP module (`node:http`)
+- Node.js File System Promises (`node:fs/promises`)
+- Node.js built-in testing module (`node:test`)
+
+## 3. Installation and Setup
+
+### Requirements
+
+- Node.js LTS (24.x or newer)
+- npm
+- Visual Studio Code (or similar editor)
+
+### Installation
 
 ```bash
 git clone https://github.com/M1ska2021/1.git
@@ -23,55 +43,165 @@ cp .env.example .env
 npm install
 ```
 
-## Running the Project
+### Start the application
+
+Start the server:
 
 ```bash
-# Run unit tests (node:test)
-npm test
-
-# Start the server
 npm start
+```
 
-# Start in watch mode during development
+Or run in watch mode during development:
+
+```bash
 npm run dev
 ```
 
-Open `http://localhost:3000` in your browser.
+Open in your browser:
 
-## Environment Variables
+http://localhost:3000
+
+### Run tests
+
+```bash
+npm test
+```
+
+## 4. Environment Variables
 
 See `.env.example`:
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PORT` | `3000` | Port on which the HTTP server listens |
+| Variable | Description | Default |
+|---|---|---|
+| `PORT` | Server port | `3000` |
 
-## Endpoints
+Example:
 
-| Method | Path | Input | Success Response | Error Responses |
-| --- | --- | --- | --- | --- |
-| `GET` | `/` | — | `200` `text/html; charset=utf-8` (calculator form + last 10 calculations) | `500` on corrupted history |
-| `GET` | `/style.css` | — | `200` `text/css; charset=utf-8` | `404` / `500` |
-| `POST` | `/calculate` | `application/x-www-form-urlencoded` body | `200` `text/html; charset=utf-8` (result page) | `400` HTML with errors & preserved values; `413` if body > 10 KB |
-| `GET` | `/api/calculate` | Query string (`dailyRate`, `startDate`, `endDate`, `insurance`, `driverAge`) | `200` `application/json; charset=utf-8` | `400` JSON `{ error: "ValidationError", details }` |
-| `GET` | `/api/history` | `?limit=` (`1–100`, default `20`) | `200` `application/json; charset=utf-8` (newest first) | `400` JSON for invalid `limit` |
-| `GET` | `/api/history.csv` | — | `200` `text/csv; charset=utf-8` (`attachment; filename="history.csv"`) | `500` on read error |
-| `DELETE` | `/api/history` | — | `204` empty body | `500` on write error |
-| `GET` | `/about` | — | `200` `text/html; charset=utf-8` (student & variant info) | — |
-| Any | Unknown path | — | — | `404` HTML or JSON (`/api/...`) |
-| Wrong method | Known path | — | — | `405` with `Allow` header |
+```bash
+PORT=4000 npm start
+```
 
-## Decisions
+## 5. Car Rental Calculation Rules
 
-1. **Pure calculation module:** `lib/calculator.js` contains only pure functions without any file, console, or HTTP I/O, making it straightforward to test with `node:test` and reuse in later assignments.
-2. **Queued async file storage:** `lib/storage.js` uses `fs/promises` with an in-memory promise queue (`writeQueue`) so concurrent `POST /calculate` or `GET /api/calculate` requests cannot overwrite each other in `data/history.json`.
-3. **Streamed body parsing with size limit:** `lib/http-utils.js` reads `req` chunks via `for await (const chunk of req)` and aborts with HTTP `413` as soon as the payload exceeds 10 KB, avoiding third-party body parsers.
-4. **Map-based route dispatch:** `server.js` registers routes in a `Map` keyed by `"METHOD /path"`, allowing `404` and `405` (with accurate `Allow` headers) to be derived in one place without duplicating route lists.
+| Parameter | Rule |
+|---|---|
+| Basic insurance | No additional charge (0%) |
+| Full insurance | +25% of the base rental cost |
+| Weekend surcharge | +10% of the daily rate for each Saturday or Sunday |
+| Young driver fee | 3,000 KZT per rental day for drivers under 23 |
+| Security deposit | 30% of the final rental cost |
 
-## Screenshots
+The rental period includes the start date and excludes the end date (`[startDate, endDate)`).
 
-> Add screenshots before final submission:
-> 1. Calculator form (`GET /`)
-> 2. Calculation result page (`POST /calculate`)
-> 3. Validation error page (`400` with preserved form inputs)
-> 4. Postman / curl request to `GET /api/calculate`
+### Calculation Example
+
+Input:
+
+- Daily rate: 10,000 KZT
+- Start date: 2026-12-14
+- End date: 2026-12-17
+- Insurance: Basic
+- Driver age: 25
+
+Calculation:
+
+- Rental days: 3
+- Base rental cost: 10,000 × 3 = 30,000 KZT
+- Insurance fee: 0 KZT
+- Weekend fee: 0 KZT
+- Young driver fee: 0 KZT
+- Total rental cost: 30,000 KZT
+- Security deposit: 9,000 KZT
+
+## 6. API Endpoints
+
+| Method | Endpoint | Description | Success Status |
+|---|---|---|---|
+| `GET` | `/` | Displays the rental calculator form and last 10 calculations | `200` |
+| `GET` | `/style.css` | Returns the CSS stylesheet | `200` |
+| `POST` | `/calculate` | Calculates rental cost from form data (`application/x-www-form-urlencoded`) | `200` (`400` / `413` on error) |
+| `GET` | `/api/calculate` | Calculates rental cost from query params and returns JSON | `200` (`400` on validation error) |
+| `GET` | `/api/history` | Returns saved calculation history (`?limit=1..100`, default `20`) | `200` (`400` on invalid limit) |
+| `GET` | `/api/history.csv` | Exports calculation history as downloadable CSV | `200` |
+| `DELETE` | `/api/history` | Deletes all calculation history | `204` |
+| `GET` | `/about` | Displays project and student information | `200` |
+
+### API Calculation Example
+
+```text
+GET /api/calculate?dailyRate=10000&startDate=2026-12-14&endDate=2026-12-17&insurance=basic&driverAge=25
+```
+
+### History Examples
+
+```text
+GET /api/history
+GET /api/history?limit=5
+GET /api/history.csv
+DELETE /api/history
+```
+
+## 7. Validation and Error Handling
+
+- Daily rental rate must be a number between 1 and 1,000,000 KZT.
+- Start date and end date must be valid `YYYY-MM-DD` dates, with `endDate > startDate`.
+- Insurance must be either `basic` or `full`.
+- Driver age must be an integer between 18 and 100.
+- Request body larger than 10 KB returns HTTP `413`.
+
+| Status Code | Meaning |
+|---|---|
+| `200` | Request completed successfully |
+| `204` | History deleted successfully |
+| `400` | Invalid input or validation error |
+| `404` | Requested route not found |
+| `405` | HTTP method not allowed (includes `Allow` header) |
+| `413` | Request body is larger than 10 KB |
+| `500` | Internal server error |
+
+## 8. Project Structure
+
+```text
+1/
+├── server.js
+├── package.json
+├── .env.example
+├── .gitignore
+├── README.md
+├── AI_USAGE.md
+├── lib/
+│   ├── calculator.js
+│   ├── validate.js
+│   ├── storage.js
+│   └── http-utils.js
+├── public/
+│   ├── index.html
+│   └── style.css
+├── tests/
+│   └── calculator.test.js
+├── screenshots/
+└── data/
+    └── history.json
+```
+
+## 9. Decisions
+
+The application uses Node.js built-in HTTP and file system modules (`node:http`, `node:fs/promises`) instead of Express to understand request streaming, headers, status codes, and routing fundamentals. Calculation logic in `lib/calculator.js` is kept pure and isolated from HTTP and file I/O so it can be tested independently with `node:test` and reused in Assignment 2. File writes in `lib/storage.js` are serialized with an in-memory promise queue (`writeQueue`) to prevent race conditions during concurrent requests, while `lib/http-utils.js` enforces the 10 KB payload limit directly while streaming request chunks. Routes are registered in a `Map` keyed by `"METHOD /path"` so `404` and `405` (`Allow` header) responses are handled uniformly in one place.
+
+## 10. Screenshots
+
+### Screenshot 1
+![Screenshot 1](screenshots/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%C2%A0%E2%80%94%202026-12-13%20%D0%B2%C2%A017.55.13.png)
+
+### Screenshot 2
+![Screenshot 2](screenshots/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%C2%A0%E2%80%94%202026-12-13%20%D0%B2%C2%A017.55.59.png)
+
+### Screenshot 3
+![Screenshot 3](screenshots/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%C2%A0%E2%80%94%202026-12-13%20%D0%B2%C2%A017.56.21.png)
+
+### Screenshot 4
+![Screenshot 4](screenshots/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%C2%A0%E2%80%94%202026-12-13%20%D0%B2%C2%A018.03.10.png)
+
+### Screenshot 5
+![Screenshot 5](screenshots/%D0%A1%D0%BD%D0%B8%D0%BC%D0%BE%D0%BA%20%D1%8D%D0%BA%D1%80%D0%B0%D0%BD%D0%B0%C2%A0%E2%80%94%202026-12-13%20%D0%B2%C2%A018.05.04.png)
+
