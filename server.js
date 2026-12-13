@@ -290,7 +290,7 @@ async function renderResult(input, result) {
     <section class="result-card">
 
       <p>
-        <span class="category">
+        <span class="category category--${escapeHtml(result.category)}">
           ${escapeHtml(result.categoryLabel)}
         </span>
       </p>
@@ -376,6 +376,13 @@ async function renderResult(input, result) {
           View history (JSON)
         </a>
 
+        <a
+          class="button-link"
+          href="/api/history.csv"
+        >
+          Export history (CSV)
+        </a>
+
       </div>
 
     </section>
@@ -441,72 +448,45 @@ async function handleCalculate(
   return sendHtml(res, 200, html);
 }
 
-const server = http.createServer(
-  async (req, res) => {
-    const startedAt = process.hrtime.bigint();
+function escapeCsv(value) {
+  const text = String(value ?? "");
 
-    const url = new URL(
-      req.url,
-      "http://localhost"
-    );
+  if (/[",\r\n]/.test(text)) {
+    return `"${text.replaceAll('"', '""')}"`;
+  }
 
-    const pathname = url.pathname;
+  return text;
+}
 
-    res.on("finish", () => {
-      const elapsedMs =
-        Number(
-          process.hrtime.bigint() - startedAt
-        ) / 1e6;
-
-      console.log(
-        `${new Date().toISOString()} ` +
-        `${req.method} ` +
-        `${pathname} ` +
-        `${res.statusCode} ` +
-        `${elapsedMs.toFixed(1)}ms`
+const routes = new Map([
+  [
+    "GET /",
+    async (_req, res) => {
+      return sendHtml(res, 200, await renderForm());
+    }
+  ],
+  [
+    "GET /style.css",
+    async (_req, res) => {
+      const css = await fs.readFile(
+        path.join(__dirname, "public", "style.css"),
+        "utf8"
       );
-    });
 
-    try {
-      if (
-        req.method === "GET" &&
-        pathname === "/"
-      ) {
-        return sendHtml(
-          res,
-          200,
-          await renderForm()
-        );
-      }
+      res.writeHead(200, {
+        "Content-Type": "text/css; charset=utf-8"
+      });
 
-      if (
-        req.method === "GET" &&
-        pathname === "/style.css"
-      ) {
-        const css = await fs.readFile(
-          path.join(
-            __dirname,
-            "public",
-            "style.css"
-          ),
-          "utf8"
-        );
-
-        res.writeHead(200, {
-          "Content-Type": "text/css; charset=utf-8"
-        });
-
-        return res.end(css);
-      }
-
-      if (
-        req.method === "GET" &&
-        pathname === "/about"
-      ) {
-        return sendHtml(
-          res,
-          200,
-          `<!DOCTYPE html>
+      return res.end(css);
+    }
+  ],
+  [
+    "GET /about",
+    async (_req, res) => {
+      return sendHtml(
+        res,
+        200,
+        `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -548,114 +528,178 @@ const server = http.createServer(
   </main>
 </body>
 </html>`
+      );
+    }
+  ],
+  [
+    "POST /calculate",
+    async (req, res) => {
+      const contentType = req.headers["content-type"] || "";
+
+      if (!contentType.includes("application/x-www-form-urlencoded")) {
+        return sendHtml(
+          res,
+          400,
+          await renderForm({
+            body: "Content-Type must be application/x-www-form-urlencoded."
+          })
         );
       }
 
-      if (
-        req.method === "POST" &&
-        pathname === "/calculate"
-      ) {
-        const contentType =
-          req.headers["content-type"] || "";
+      const body = await readBody(req);
+      const raw = Object.fromEntries(new URLSearchParams(body).entries());
 
+      return await handleCalculate(raw, res, "html");
+    }
+  ],
+  [
+    "GET /api/calculate",
+    async (_req, res, url) => {
+      return await handleCalculate(parseQuery(url), res, "json");
+    }
+  ],
+  [
+    "GET /api/history",
+    async (_req, res, url) => {
+      const limitText = url.searchParams.get("limit");
+      let limit = 20;
+
+      if (limitText !== null) {
         if (
-          !contentType.includes(
-            "application/x-www-form-urlencoded"
-          )
+          !/^\d+$/.test(limitText) ||
+          Number(limitText) < 1 ||
+          Number(limitText) > 100
         ) {
-          return sendHtml(
-            res,
-            400,
-            await renderForm({
-              body:
-                "Content-Type must be application/x-www-form-urlencoded."
-            })
-          );
+          return sendJson(res, 400, {
+            error: "ValidationError",
+            details: {
+              limit: "Limit must be an integer from 1 to 100."
+            }
+          });
         }
 
-        const body = await readBody(req);
-
-        const raw = Object.fromEntries(
-          new URLSearchParams(body).entries()
-        );
-
-        return await handleCalculate(
-          raw,
-          res,
-          "html"
-        );
+        limit = Number(limitText);
       }
 
-      if (
-        req.method === "GET" &&
-        pathname === "/api/calculate"
-      ) {
-        return await handleCalculate(
-          parseQuery(url),
-          res,
-          "json"
-        );
+      return sendJson(res, 200, await getHistory(limit));
+    }
+  ],
+  [
+    "GET /api/history.csv",
+    async (_req, res) => {
+      const records = await getHistory(100);
+      const header = [
+        "id",
+        "createdAt",
+        "dailyRate",
+        "startDate",
+        "endDate",
+        "insurance",
+        "driverAge",
+        "days",
+        "weekendDays",
+        "subtotal",
+        "insuranceFee",
+        "weekendFee",
+        "youngDriverFee",
+        "fees",
+        "deposit",
+        "total"
+      ];
+
+      const rows = records.map(record => [
+        record.id,
+        record.createdAt,
+        record.input.dailyRate,
+        record.input.startDate,
+        record.input.endDate,
+        record.input.insurance,
+        record.input.driverAge,
+        record.result.days,
+        record.result.weekendDays,
+        record.result.subtotal,
+        record.result.insuranceFee,
+        record.result.weekendFee,
+        record.result.youngDriverFee,
+        record.result.fees,
+        record.result.deposit,
+        record.result.total
+      ]);
+
+      const csv = [header, ...rows]
+        .map(row => row.map(escapeCsv).join(","))
+        .join("\n");
+
+      res.writeHead(200, {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="history.csv"'
+      });
+
+      return res.end(csv);
+    }
+  ],
+  [
+    "DELETE /api/history",
+    async (_req, res) => {
+      await clearHistory();
+      res.writeHead(204);
+      return res.end();
+    }
+  ]
+]);
+
+function getAllowedMethods(pathname) {
+  const allowed = [];
+
+  for (const key of routes.keys()) {
+    const [method, routePath] = key.split(" ");
+
+    if (routePath === pathname) {
+      allowed.push(method);
+    }
+  }
+
+  return allowed;
+}
+
+const server = http.createServer(
+  async (req, res) => {
+    const startedAt = process.hrtime.bigint();
+
+    const url = new URL(
+      req.url,
+      "http://localhost"
+    );
+
+    const pathname = url.pathname;
+
+    res.on("finish", () => {
+      const elapsedMs =
+        Number(
+          process.hrtime.bigint() - startedAt
+        ) / 1e6;
+
+      console.log(
+        `${new Date().toISOString()} ` +
+        `${req.method} ` +
+        `${pathname} ` +
+        `${res.statusCode} ` +
+        `${elapsedMs.toFixed(1)}ms`
+      );
+    });
+
+    try {
+      const handler = routes.get(`${req.method} ${pathname}`);
+
+      if (handler) {
+        return await handler(req, res, url);
       }
 
-      if (
-        req.method === "GET" &&
-        pathname === "/api/history"
-      ) {
-        const limitText =
-          url.searchParams.get("limit");
+      const allowed = getAllowedMethods(pathname);
 
-        let limit = 20;
-
-        if (limitText !== null) {
-          if (
-            !/^\d+$/.test(limitText) ||
-            Number(limitText) < 1 ||
-            Number(limitText) > 100
-          ) {
-            return sendJson(res, 400, {
-              error: "ValidationError",
-              details: {
-                limit:
-                  "Limit must be an integer from 1 to 100."
-              }
-            });
-          }
-
-          limit = Number(limitText);
-        }
-
-        return sendJson(
-          res,
-          200,
-          await getHistory(limit)
-        );
-      }
-
-      if (
-        req.method === "DELETE" &&
-        pathname === "/api/history"
-      ) {
-        await clearHistory();
-
-        res.writeHead(204);
-
-        return res.end();
-      }
-
-      const allowedMethods = {
-        "/": ["GET"],
-        "/style.css": ["GET"],
-        "/calculate": ["POST"],
-        "/api/calculate": ["GET"],
-        "/api/history": ["GET", "DELETE"],
-        "/about": ["GET"]
-      };
-
-      if (allowedMethods[pathname]) {
+      if (allowed.length > 0) {
         res.writeHead(405, {
-          "Allow":
-            allowedMethods[pathname].join(", "),
-
+          "Allow": allowed.join(", "),
           "Content-Type":
             pathname.startsWith("/api/")
               ? "application/json; charset=utf-8"
@@ -666,7 +710,7 @@ const server = http.createServer(
           pathname.startsWith("/api/")
             ? JSON.stringify({
                 error: "MethodNotAllowed",
-                allowed: allowedMethods[pathname]
+                allowed
               })
             : "<h1>405 - Method not allowed</h1>"
         );

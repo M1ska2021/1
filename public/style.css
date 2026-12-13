@@ -176,6 +176,16 @@ button:hover,
   font-weight: 700;
 }
 
+.category--basic {
+  background: #e6f6ec;
+  color: #166534;
+}
+
+.category--full {
+  background: #fef3c7;
+  color: #92400e;
+}
+
 .actions {
   display: flex;
   gap: 12px;
