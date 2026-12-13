@@ -5,7 +5,7 @@
 - **Assignment:** Assignment 1 
 - **Variant:** 11
 - **Domain:** Car Rental
-- **Student:** YOUR FULL NAME
+- **Student:** Maksut Alibi
 
 ## 1. Project Description
 
@@ -268,22 +268,11 @@ npm test
 
 ## 11. Screenshots
 
-Add screenshots of the application in the `screenshots` folder.
-
 The following screenshots are required:
 
 1. **Calculator Form** — the main rental calculator page.
 2. **Calculation Result** — a successful rental calculation.
 4. **Postman API Response** — a successful request to `/api/calculate` showing the JSON response.
-
-Example folder structure:
-
-```text
-screenshots/
-<img width="1239" height="81" alt="Снимок экрана — 2026-12-13 в 17 55 59" src="https://github.com/user-attachments/assets/5add2bcb-dafe-47c8-850d-8a44c5edc19b" />
-<img width="786" height="855" alt="Снимок экрана — 2026-12-13 в 17 56 21" src="https://github.com/user-attachments/assets/71517d81-87aa-47d8-a59d-5b162bbe3182" />
-<img width="795" height="853" alt="Снимок экрана — 2026-12-13 в 17 55 13" src="https://github.com/user-attachments/assets/88e1ca47-4297-46aa-9e5e-763223bf1e1a" />
-```
 
 ## 12. Design Decisions
 
