@@ -46,5 +46,29 @@
       "categoryLabel": "Full insurance"
     },
     "createdAt": "2026-12-13T13:04:47.177Z"
+  },
+  {
+    "id": "63ae8b8c-72d0-445e-8b7f-f0adf706314b",
+    "input": {
+      "dailyRate": 10000,
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-16",
+      "insurance": "basic",
+      "driverAge": 19
+    },
+    "result": {
+      "days": 2,
+      "weekendDays": 0,
+      "subtotal": 20000,
+      "insuranceFee": 0,
+      "weekendFee": 0,
+      "youngDriverFee": 6000,
+      "fees": 6000,
+      "deposit": 7800,
+      "total": 26000,
+      "category": "basic",
+      "categoryLabel": "Basic insurance"
+    },
+    "createdAt": "2026-12-14T13:47:42.633Z"
   }
 ]
