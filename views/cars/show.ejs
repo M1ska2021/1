@@ -1,0 +1,87 @@
+<%- include("../partials/header", { title }) %>
+
+<% if (flash) { %>
+  <div class="flash-box" role="status"><%= flash %></div>
+<% } %>
+
+<section class="panel">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">VEHICLE DETAILS</p>
+      <h1><%= car.make %> <%= car.model %></h1>
+    </div>
+    <span class="status-pill <%= car.available ? 'status-available' : 'status-unavailable' %>">
+      <%= car.available ? "Available" : "Unavailable" %>
+    </span>
+  </div>
+
+  <dl class="detail-list">
+    <div class="detail-row">
+      <dt>License Plate</dt>
+      <dd><span class="plate-badge"><%= car.plate %></span></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Make</dt>
+      <dd><%= car.make %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Model</dt>
+      <dd><%= car.model %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Year</dt>
+      <dd><%= car.year %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Daily Rate</dt>
+      <dd><strong><%= Number(car.dailyRate).toLocaleString("en-US") %> KZT / day</strong></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Transmission</dt>
+      <dd><%= car.transmission %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Seats</dt>
+      <dd><%= car.seats %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Notes</dt>
+      <dd><%= car.notes || "No notes provided." %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Record ID</dt>
+      <dd><code><%= car.id %></code></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Created At</dt>
+      <dd><%= car.createdAt %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Updated At</dt>
+      <dd><%= car.updatedAt %></dd>
+    </div>
+  </dl>
+
+  <div class="actions" style="margin-top: 22px;">
+    <a class="btn btn-primary" href="/cars/<%= car.id %>/edit">Edit Car</a>
+    <a
+      class="btn btn-secondary"
+      href="/calculator?dailyRate=<%= encodeURIComponent(car.dailyRate) %>"
+    >
+      Calculate Rental Cost
+    </a>
+    <a class="btn btn-ghost" href="/api/cars/<%= car.id %>">View JSON</a>
+    <a class="btn btn-ghost" href="/cars">← Back to List</a>
+
+    <form
+      action="/cars/<%= car.id %>/delete"
+      method="POST"
+      class="inline-form js-confirm-delete"
+      data-confirm="Delete <%= car.make %> <%= car.model %> (<%= car.plate %>)?"
+    >
+      <button class="btn btn-danger" type="submit">Delete Car</button>
+    </form>
+  </div>
+</section>
+
+<%- include("../partials/footer") %>

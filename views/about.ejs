@@ -1,0 +1,40 @@
+<%- include("partials/header", { title }) %>
+
+<section class="panel">
+  <p class="eyebrow">PROJECT INFORMATION</p>
+  <h1>About This Application</h1>
+
+  <dl class="detail-list">
+    <div class="detail-row">
+      <dt>Full Name</dt>
+      <dd><%= student.fullName %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Group</dt>
+      <dd><%= student.group %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Student ID</dt>
+      <dd><%= student.studentId %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Variant</dt>
+      <dd><%= student.variant %></dd>
+    </div>
+    <div class="detail-row">
+      <dt>Domain</dt>
+      <dd><%= student.domain %></dd>
+    </div>
+  </dl>
+
+  <p class="muted" style="margin-top: 16px;">
+    Built with Express 5, EJS templates, custom middleware (logger, schema validator, item loader, 404, central error handler), and a layered MVC architecture (routes → controllers → services → JSON repository).
+  </p>
+
+  <div class="actions">
+    <a class="btn btn-primary" href="/cars">View Car Fleet</a>
+    <a class="btn btn-secondary" href="/calculator">Open Calculator</a>
+  </div>
+</section>
+
+<%- include("partials/footer") %>

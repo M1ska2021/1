@@ -1,0 +1,148 @@
+<%- include("../partials/header", { title }) %>
+
+<div class="page-head">
+  <div>
+    <p class="eyebrow">FLEET INVENTORY</p>
+    <h1>Car Fleet</h1>
+  </div>
+  <a class="btn btn-primary" href="/cars/new">+ Add New Car</a>
+</div>
+
+<% if (flash) { %>
+  <div class="flash-box" role="status"><%= flash %></div>
+<% } %>
+
+<section class="panel">
+  <form class="filter-form" action="/cars" method="GET">
+    <div class="filter-grid">
+      <div class="field">
+        <label for="q">Search (make, model, plate, notes)</label>
+        <input
+          id="q"
+          name="q"
+          type="search"
+          placeholder="e.g. Camry, 777ALA01, Maksut"
+          value="<%= filters.q %>"
+        >
+      </div>
+
+      <div class="field">
+        <label for="transmission">Transmission</label>
+        <select id="transmission" name="transmission">
+          <option value="" <%= filters.transmission === "" ? "selected" : "" %>>All transmissions</option>
+          <option value="automatic" <%= filters.transmission === "automatic" ? "selected" : "" %>>Automatic</option>
+          <option value="manual" <%= filters.transmission === "manual" ? "selected" : "" %>>Manual</option>
+          <option value="cvt" <%= filters.transmission === "cvt" ? "selected" : "" %>>CVT</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="available">Availability</label>
+        <select id="available" name="available">
+          <option value="" <%= filters.available === "" ? "selected" : "" %>>All statuses</option>
+          <option value="true" <%= filters.available === "true" ? "selected" : "" %>>Available only</option>
+          <option value="false" <%= filters.available === "false" ? "selected" : "" %>>Unavailable only</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="sort">Sort by</label>
+        <select id="sort" name="sort">
+          <option value="createdAt" <%= filters.sort === "createdAt" ? "selected" : "" %>>Newest added</option>
+          <option value="dailyRate" <%= filters.sort === "dailyRate" ? "selected" : "" %>>Daily rate</option>
+          <option value="year" <%= filters.sort === "year" ? "selected" : "" %>>Model year</option>
+          <option value="make" <%= filters.sort === "make" ? "selected" : "" %>>Make</option>
+          <option value="seats" <%= filters.sort === "seats" ? "selected" : "" %>>Seats</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="order">Order</label>
+        <select id="order" name="order">
+          <option value="asc" <%= filters.order === "asc" ? "selected" : "" %>>Ascending</option>
+          <option value="desc" <%= filters.order === "desc" ? "selected" : "" %>>Descending</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="limit">Per page</label>
+        <select id="limit" name="limit">
+          <option value="6" <%= limit === 6 ? "selected" : "" %>>6</option>
+          <option value="12" <%= limit === 12 ? "selected" : "" %>>12</option>
+          <option value="24" <%= limit === 24 ? "selected" : "" %>>24</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top: 12px;">
+      <button class="btn btn-primary" type="submit">Apply Filters</button>
+      <a class="btn btn-ghost" href="/cars">Reset</a>
+    </div>
+  </form>
+</section>
+
+<p class="results-meta">
+  Showing <strong><%= cars.length %></strong> of <strong><%= totalItems %></strong> car(s)
+  (Page <%= page %> of <%= totalPages %>)
+</p>
+
+<% if (cars.length === 0) { %>
+  <section class="panel empty-state">
+    <h2>No cars match your filters</h2>
+    <p class="muted">Try clearing your search terms or add a new car to the fleet.</p>
+    <a class="btn btn-primary" href="/cars">Show all cars</a>
+  </section>
+<% } else { %>
+  <section class="car-grid">
+    <% for (const car of cars) { %>
+      <article class="car-card">
+        <div class="car-card-top">
+          <span class="plate-badge"><%= car.plate %></span>
+          <span class="status-pill <%= car.available ? 'status-available' : 'status-unavailable' %>">
+            <%= car.available ? "Available" : "Unavailable" %>
+          </span>
+        </div>
+
+        <h2 class="car-title">
+          <a href="/cars/<%= car.id %>"><%= car.make %> <%= car.model %></a>
+        </h2>
+
+        <p class="car-specs">
+          <%= car.year %> · <%= car.transmission %> · <%= car.seats %> seats
+        </p>
+
+        <% if (car.notes) { %>
+          <p class="car-notes"><%= car.notes %></p>
+        <% } %>
+
+        <div class="car-card-footer">
+          <strong class="price-tag"><%= Number(car.dailyRate).toLocaleString("en-US") %> KZT / day</strong>
+          <div class="card-links">
+            <a href="/cars/<%= car.id %>">Details</a>
+            <a href="/cars/<%= car.id %>/edit">Edit</a>
+          </div>
+        </div>
+      </article>
+    <% } %>
+  </section>
+<% } %>
+
+<% if (totalPages > 1) { %>
+  <nav class="pagination" aria-label="Pagination">
+    <% if (prevUrl) { %>
+      <a class="btn btn-secondary" href="<%= prevUrl %>">← Previous</a>
+    <% } else { %>
+      <span class="btn btn-disabled">← Previous</span>
+    <% } %>
+
+    <span class="page-indicator">Page <%= page %> of <%= totalPages %></span>
+
+    <% if (nextUrl) { %>
+      <a class="btn btn-secondary" href="<%= nextUrl %>">Next →</a>
+    <% } else { %>
+      <span class="btn btn-disabled">Next →</span>
+    <% } %>
+  </nav>
+<% } %>
+
+<%- include("../partials/footer") %>

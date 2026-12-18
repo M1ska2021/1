@@ -1,0 +1,185 @@
+<%- include("../partials/header", { title }) %>
+
+<section class="panel">
+  <p class="eyebrow"><%= isEdit ? "EDIT VEHICLE" : "REGISTER VEHICLE" %></p>
+  <h1><%= isEdit ? "Edit Car" : "Add New Car" %></h1>
+
+  <% if (errors && Object.keys(errors).length > 0) { %>
+    <div class="error-box" role="alert">
+      <strong>Please correct the following:</strong>
+      <ul>
+        <% for (const message of Object.values(errors)) { %>
+          <li><%= message %></li>
+        <% } %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form action="<%= action %>" method="POST" class="car-form">
+    <div class="field-grid">
+      <div class="field">
+        <label for="make">Make</label>
+        <input
+          id="make"
+          name="make"
+          type="text"
+          required
+          minlength="2"
+          maxlength="60"
+          value="<%= car.make %>"
+          aria-invalid="<%= errors.make ? 'true' : 'false' %>"
+        >
+        <% if (errors.make) { %>
+          <span class="field-error"><%= errors.make %></span>
+        <% } %>
+      </div>
+
+      <div class="field">
+        <label for="model">Model</label>
+        <input
+          id="model"
+          name="model"
+          type="text"
+          required
+          minlength="1"
+          maxlength="80"
+          value="<%= car.model %>"
+          aria-invalid="<%= errors.model ? 'true' : 'false' %>"
+        >
+        <% if (errors.model) { %>
+          <span class="field-error"><%= errors.model %></span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="year">Year</label>
+        <input
+          id="year"
+          name="year"
+          type="number"
+          required
+          min="2000"
+          max="<%= currentYear %>"
+          step="1"
+          value="<%= car.year %>"
+          aria-invalid="<%= errors.year ? 'true' : 'false' %>"
+        >
+        <% if (errors.year) { %>
+          <span class="field-error"><%= errors.year %></span>
+        <% } %>
+      </div>
+
+      <div class="field">
+        <label for="plate">License Plate</label>
+        <input
+          id="plate"
+          name="plate"
+          type="text"
+          required
+          minlength="4"
+          maxlength="12"
+          pattern="(?=.*[A-Za-z])(?=.*\d)[A-Za-z0-9-]{4,12}"
+          placeholder="777ALA01"
+          value="<%= car.plate %>"
+          aria-invalid="<%= errors.plate ? 'true' : 'false' %>"
+        >
+        <small>Must be unique, 4–12 characters (letters, digits, hyphen).</small>
+        <% if (errors.plate) { %>
+          <span class="field-error"><%= errors.plate %></span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="dailyRate">Daily Rate (KZT)</label>
+        <input
+          id="dailyRate"
+          name="dailyRate"
+          type="number"
+          required
+          min="1"
+          max="1000000"
+          step="1"
+          value="<%= car.dailyRate %>"
+          aria-invalid="<%= errors.dailyRate ? 'true' : 'false' %>"
+        >
+        <% if (errors.dailyRate) { %>
+          <span class="field-error"><%= errors.dailyRate %></span>
+        <% } %>
+      </div>
+
+      <div class="field">
+        <label for="transmission">Transmission</label>
+        <select id="transmission" name="transmission" required>
+          <option value="automatic" <%= car.transmission === "automatic" ? "selected" : "" %>>Automatic</option>
+          <option value="manual" <%= car.transmission === "manual" ? "selected" : "" %>>Manual</option>
+          <option value="cvt" <%= car.transmission === "cvt" ? "selected" : "" %>>CVT</option>
+        </select>
+        <% if (errors.transmission) { %>
+          <span class="field-error"><%= errors.transmission %></span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="seats">Seats</label>
+        <input
+          id="seats"
+          name="seats"
+          type="number"
+          required
+          min="2"
+          max="9"
+          step="1"
+          value="<%= car.seats %>"
+          aria-invalid="<%= errors.seats ? 'true' : 'false' %>"
+        >
+        <% if (errors.seats) { %>
+          <span class="field-error"><%= errors.seats %></span>
+        <% } %>
+      </div>
+
+      <div class="field checkbox-field">
+        <label for="available" class="checkbox-label">
+          <input
+            id="available"
+            name="available"
+            type="checkbox"
+            value="true"
+            <%= car.available ? "checked" : "" %>
+          >
+          <span>Available for rent</span>
+        </label>
+        <% if (errors.available) { %>
+          <span class="field-error"><%= errors.available %></span>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="notes">Notes (optional)</label>
+      <textarea
+        id="notes"
+        name="notes"
+        rows="3"
+        maxlength="300"
+      ><%= car.notes || "" %></textarea>
+      <% if (errors.notes) { %>
+        <span class="field-error"><%= errors.notes %></span>
+      <% } %>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">
+        <%= isEdit ? "Save Changes" : "Create Car" %>
+      </button>
+      <a class="btn btn-ghost" href="<%= isEdit ? '/cars/' + car.id : '/cars' %>">Cancel</a>
+    </div>
+  </form>
+</section>
+
+<%- include("../partials/footer") %>

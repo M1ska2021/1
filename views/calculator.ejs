@@ -1,0 +1,153 @@
+<%- include("partials/header", { title }) %>
+
+<section class="panel">
+  <p class="eyebrow">A1 FEATURE · VARIANT 11</p>
+  <h1>Car Rental Cost Calculator</h1>
+  <p class="muted">
+    Estimate total rental cost including full insurance (+25%), weekend surcharge (+10%), young-driver fee (3,000 KZT/day under 23), and 30% deposit.
+  </p>
+
+  <% if (errors && Object.keys(errors).length > 0) { %>
+    <div class="error-box" role="alert">
+      <strong>Please correct the following:</strong>
+      <ul>
+        <% for (const message of Object.values(errors)) { %>
+          <li><%= message %></li>
+        <% } %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form action="/calculator" method="GET">
+    <div class="field">
+      <label for="dailyRate">Daily rate (KZT)</label>
+      <input
+        id="dailyRate"
+        name="dailyRate"
+        type="number"
+        min="1"
+        max="1000000"
+        step="1"
+        required
+        value="<%= values.dailyRate || '' %>"
+      >
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="startDate">Start date</label>
+        <input
+          id="startDate"
+          name="startDate"
+          type="date"
+          required
+          value="<%= values.startDate || '' %>"
+        >
+      </div>
+
+      <div class="field">
+        <label for="endDate">End date</label>
+        <input
+          id="endDate"
+          name="endDate"
+          type="date"
+          required
+          value="<%= values.endDate || '' %>"
+        >
+      </div>
+    </div>
+
+    <div class="field-grid">
+      <div class="field">
+        <label for="insurance">Insurance</label>
+        <select id="insurance" name="insurance" required>
+          <option value="basic" <%= values.insurance !== "full" ? "selected" : "" %>>Basic — no extra charge</option>
+          <option value="full" <%= values.insurance === "full" ? "selected" : "" %>>Full — +25%</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="driverAge">Driver age</label>
+        <input
+          id="driverAge"
+          name="driverAge"
+          type="number"
+          min="18"
+          max="100"
+          step="1"
+          required
+          value="<%= values.driverAge || '' %>"
+        >
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" type="submit">Calculate Rental Cost</button>
+      <a class="btn btn-ghost" href="/calculator">Reset</a>
+    </div>
+  </form>
+</section>
+
+<% if (calculation) { %>
+  <section class="panel" style="margin-top: 20px;">
+    <h2>Calculation Breakdown</h2>
+    <p>
+      <span class="status-pill <%= calculation.result.category === 'full' ? 'status-unavailable' : 'status-available' %>">
+        <%= calculation.result.categoryLabel %>
+      </span>
+    </p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-label">Rental Days</span>
+        <strong class="stat-value"><%= calculation.result.days %></strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Weekend Days</span>
+        <strong class="stat-value"><%= calculation.result.weekendDays %></strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Subtotal</span>
+        <strong class="stat-value"><%= Number(calculation.result.subtotal).toLocaleString("en-US") %> KZT</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Insurance Fee</span>
+        <strong class="stat-value"><%= Number(calculation.result.insuranceFee).toLocaleString("en-US") %> KZT</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Weekend Fee</span>
+        <strong class="stat-value"><%= Number(calculation.result.weekendFee).toLocaleString("en-US") %> KZT</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Young-Driver Fee</span>
+        <strong class="stat-value"><%= Number(calculation.result.youngDriverFee).toLocaleString("en-US") %> KZT</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Deposit (30%)</span>
+        <strong class="stat-value"><%= Number(calculation.result.deposit).toLocaleString("en-US") %> KZT</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Total Cost</span>
+        <strong class="stat-value"><%= Number(calculation.result.total).toLocaleString("en-US") %> KZT</strong>
+      </div>
+    </div>
+  </section>
+<% } %>
+
+<section class="panel" style="margin-top: 20px;">
+  <h2>Recent Calculations</h2>
+  <% if (!history || history.length === 0) { %>
+    <p class="muted">No calculations recorded yet.</p>
+  <% } else { %>
+    <ol class="history-list">
+      <% for (const item of history) { %>
+        <li>
+          <%= item.input.startDate %> to <%= item.input.endDate %> ·
+          <%= item.result.days %> day(s) ·
+          <strong><%= Number(item.result.total).toLocaleString("en-US") %> KZT</strong>
+        </li>
+      <% } %>
+    </ol>
+  <% } %>
+</section>
+
+<%- include("partials/footer") %>
