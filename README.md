@@ -2,7 +2,7 @@
 
 ## Project Information
 
-- **Assignment:** Assignment 2 — Web Application Architecture with Express
+- **Assignment:** Assignment 2 
 - **Variant:** 11
 - **Domain:** Car Rental
 - **Student:** Maksut Alibi
